@@ -1,0 +1,244 @@
+---
+import { Image, getImage } from 'astro:assets';
+import '@fontsource-variable/archivo/wdth.css';
+import { biz, photos, reviews, t as all } from '../data/site.js';
+import logo from '../assets/logo-mw.png';
+import maple from '../assets/arce.jpg';
+const { lang } = Astro.props;
+const t = all[lang];
+const files = import.meta.glob('../assets/*.jpg', { eager: true });
+const img = (n) => files[`../assets/${n}.jpg`].default;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const mapleBg = await getImage({ src: maple, format: 'webp', quality: 60 });
+const clock = (m) => lang === 'en'
+  ? `${((m / 60 + 11) % 12) + 1} ${m < 720 ? 'AM' : 'PM'}`
+  : `${((m / 60 + 11) % 12) + 1} ${m < 720 ? 'a. m.' : 'p. m.'}`;
+const week = [1, 2, 3, 4, 5, 6, 0];
+const strings = { hi: t.hi, forw: t.forw, sizew: t.sizew, wherew: t.wherew, openNow: t.openNow, closedNow: t.closedNow };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#E6CFB1" />
+  <title>{t.title}</title>
+  <meta name="description" content={t.desc} />
+</head>
+<body style={`--maple:url(${mapleBg.src})`}>
+  <a class="skip" href="#main">{t.skip}</a>
+  <p class="proposal">{t.proposal}</p>
+
+  <main id="main">
+    <section class="hero">
+      <Image class="hero-photo" src={img('isla-cuarzo')} alt={photos[1][lang]} widths={[720, 1080, 1440]} sizes="(max-width: 860px) 100vw, 72vw" loading="eager" fetchpriority="high" quality={82} />
+      <div class="panel">
+        <header>
+          <a href={lang === 'en' ? base : `${base}es/`} aria-label="Modern Wonders"><Image src={logo} alt="" width={112} densities={[1, 2]} /></a>
+          <nav>{t.nav.map(([h, l]) => <a href={h}>{l}</a>)}<a href={base + t.other[0]} lang={t.other[2]} hreflang={t.other[2]}>{t.other[1]}</a></nav>
+        </header>
+        <div class="pitch">
+          <h1>{t.h1}</h1>
+          <p>{t.lead}</p>
+          <div class="actions"><a class="btn" href="#start">{t.cta}</a><a class="btn line" href={`tel:${biz.tel}`}>{t.call} {biz.phone}</a></div>
+          <a class="rating" href={biz.maps}><span aria-hidden="true">★★★★★</span> {t.rating}</a>
+        </div>
+      </div>
+      <div class="cut" aria-hidden="true"></div>
+    </section>
+
+    <section id="projects" class="projects">
+      <h2>{t.projects}</h2>
+      <div class="rack">
+        {photos.map((p, i) => (
+          <figure class="slab" data-on={i === 0 ? '' : undefined}>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={p[lang]}>
+              <Image src={img(p.src)} alt="" widths={[480, 900, 1400]} sizes="(max-width: 860px) 84vw, 900px" quality={76} />
+            </button>
+            <figcaption>{p[lang]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="caption" aria-live="polite">{photos[0][lang]}</p>
+    </section>
+
+    <section id="build" class="build">
+      <div class="stone"><h2>{t.stone}</h2><ul>{t.stoneList.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="wood"><h2>{t.wood}</h2><ul>{t.woodList.map((x) => <li>{x}</li>)}</ul><p>{t.buildNote}</p></div>
+    </section>
+
+    <section class="reviews">
+      <h2>{t.reviews}</h2>
+      <div>{reviews.map((r) => <blockquote lang={r.lang}><p>{r.q}</p><footer>{r.who}</footer></blockquote>)}</div>
+    </section>
+
+    <section id="start" class="start">
+      <div><h2>{t.start}</h2><p>{t.startP}</p></div>
+      <form>
+        <fieldset><legend>{t.pick}</legend>
+          {[...t.stoneList, ...t.woodList].map((x) => <label><input type="checkbox" name="item" value={x} /><span>{x}</span></label>)}
+        </fieldset>
+        <label class="field">{t.size}<input name="size" placeholder={t.sizePh} autocomplete="off" /></label>
+        <label class="field">{t.where}<input name="where" placeholder={t.wherePh} autocomplete="postal-code" /></label>
+        <label class="field wide">{t.msg}<textarea name="msg" rows="4">{t.hi}.</textarea></label>
+        <div class="actions wide">
+          <a class="btn" data-send="sms" href={`sms:${biz.tel}`}>{t.text}</a>
+          <a class="btn line" data-send="mail" href={`mailto:${biz.email}`}>{t.mail}</a>
+        </div>
+      </form>
+    </section>
+
+    <section id="visit" class="visit">
+      <div>
+        <h2>{t.visit}</h2>
+        <address>{biz.street}<br />{biz.city}</address>
+        <p><a href={`tel:${biz.tel}`}>{biz.phone}</a><br /><a href={`mailto:${biz.email}`}>{biz.email}</a></p>
+        <a class="btn" href={biz.maps}>{t.dir}</a>
+      </div>
+      <div>
+        <p class="now" data-hours={JSON.stringify(biz.hours)} hidden></p>
+        <dl>{week.map((d) => <div data-day={d}><dt>{t.days[d]}</dt><dd>{biz.hours[d] ? `${clock(biz.hours[d][0])} – ${clock(biz.hours[d][1])}` : t.closed}</dd></div>)}</dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Modern Wonders LLC</p>
+    <p><a href={biz.instagram}>Instagram</a> <a href={biz.facebook}>Facebook</a></p>
+    <p class="kindra"><a href="https://kindra-project.vercel.app"><b>[</b>Kindra<b>]</b> Project</a></p>
+  </footer>
+  <script type="application/json" id="strings" set:html={JSON.stringify(strings)} />
+</body>
+</html>
+
+<script>
+  import gsap from 'gsap';
+  import Lenis from 'lenis';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const S = JSON.parse($('#strings').textContent);
+
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const lenis = new Lenis({ anchors: true });
+    gsap.ticker.add((s) => lenis.raf(s * 1000)); gsap.ticker.lagSmoothing(0);
+    // The one staged moment: the maple board covers the screen, then gets cut along the logo's diagonal.
+    if (matchMedia('(min-width: 861px)').matches && scrollY < 10)
+      gsap.from('.hero', { '--a': '132%', '--b': '108%', duration: 1.5, ease: 'expo.inOut', clearProps: '--a,--b' });
+  }
+
+  const slabs = $$('.slab');
+  slabs.forEach((s) => $('button', s).addEventListener('click', () => {
+    slabs.forEach((o) => { const on = o === s; o.toggleAttribute('data-on', on); $('button', o).setAttribute('aria-pressed', String(on)); });
+    $('.caption').textContent = $('figcaption', s).textContent;
+  }));
+
+  const f = $('form'), msg = f.elements.msg; let edited = false;
+  const links = () => {
+    $('[data-send=sms]').href = `sms:${$('[data-send=sms]').href.match(/\+\d+/)[0]}?&body=${encodeURIComponent(msg.value)}`;
+    $('[data-send=mail]').href = `${$('[data-send=mail]').href.split('?')[0]}?subject=${encodeURIComponent(S.hi)}&body=${encodeURIComponent(msg.value)}`;
+  };
+  f.addEventListener('submit', (e) => e.preventDefault());
+  f.addEventListener('input', (e) => {
+    if (e.target === msg) edited = true;
+    else if (!edited) {
+      const items = $$('[name=item]:checked', f).map((x) => x.value.toLowerCase());
+      const size = f.elements.size.value.trim(), where = f.elements.where.value.trim();
+      msg.value = `${S.hi}${items.length ? ` ${S.forw} ${items.join(', ')}` : ''}.${size ? `\n${S.sizew}: ${size}` : ''}${where ? `\n${S.wherew}: ${where}` : ''}`;
+    }
+    links();
+  });
+  links();
+
+  // Opening status in the shop's own time zone, wherever the visitor is.
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const el = $('.now'), h = JSON.parse(el.dataset.hours)[now.getDay()], m = now.getHours() * 60 + now.getMinutes();
+  el.textContent = h && m >= h[0] && m < h[1] ? S.openNow : S.closedNow; el.hidden = false;
+  $(`[data-day="${now.getDay()}"]`).dataset.today = '';
+</script>
+
+<style is:global>
+  :root { --ink:#0F0F0F; --board:#E6CFB1; --brass:#B59566; --quartz:#F2F4F4; --vein:#C9CFD0; --soft:#4C4F50; --pad:clamp(20px,4vw,64px); }
+  *,*::before,*::after { box-sizing:border-box; }
+  body,h1,h2,p,ul,dl,dd,figure,blockquote,fieldset { margin:0; padding:0; }
+  html { scroll-padding-top:24px; -webkit-text-size-adjust:100%; }
+  body { font:400 1.0625rem/1.55 'Archivo Variable',Arial,sans-serif; color:var(--ink); background:var(--quartz); -webkit-font-smoothing:antialiased; overflow-x:clip; }
+  img { display:block; max-width:100%; height:auto; }
+  a { color:inherit; text-underline-offset:.2em; text-decoration-thickness:1px; }
+  h1,h2 { font-stretch:122%; font-weight:780; letter-spacing:-.025em; line-height:1.02; text-wrap:balance; }
+  h2 { font-size:clamp(1.9rem,3.6vw,3.25rem); }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .skip { position:absolute; left:-999px; } .skip:focus { left:12px; top:12px; z-index:9; background:#fff; padding:10px 14px; }
+  .proposal { background:var(--ink); color:#fff; font-size:.8125rem; line-height:1.4; padding:8px var(--pad); text-align:center; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-block; padding:14px 22px; background:var(--ink); color:#fff; border:2px solid var(--ink); font-weight:640; text-decoration:none; line-height:1.2; transition:background-color .2s,color .2s; }
+  .btn.line { background:transparent; color:var(--ink); }
+  .btn:hover { background:#fff; color:var(--ink); } .btn.line:hover { background:var(--ink); color:#fff; }
+
+  .hero { --a:63%; --b:39%; position:relative; min-height:max(600px,calc(100svh - 34px)); overflow:hidden; background:var(--ink); display:grid; }
+  .hero-photo { position:absolute; top:0; right:0; width:72%; height:100%; object-fit:cover; object-position:42% 60%; }
+  .panel { position:relative; display:flex; flex-direction:column; background:var(--board) var(--maple) center/cover; clip-path:polygon(0 0,var(--a) 0,var(--b) 100%,0 100%); padding:26px var(--pad) 40px; }
+  .cut { position:absolute; inset:0; background:var(--ink); clip-path:polygon(var(--a) 0,calc(var(--a) + 14px) 0,calc(var(--b) + 14px) 100%,var(--b) 100%); pointer-events:none; }
+  .hero header { display:flex; align-items:center; gap:clamp(20px,3vw,44px); max-width:56vw; }
+  .hero header img { width:104px; } .hero nav { display:flex; flex-wrap:wrap; gap:6px 24px; font-weight:560; }
+  .hero nav a { text-decoration:none; padding:4px 0; } .hero nav a:hover { text-decoration:underline; }
+  .pitch { margin-block:auto 0; padding-top:36px; }
+  h1 { font-size:min(4.1vw,8.6svh); width:42vw; }
+  .pitch p { font-size:clamp(1.05rem,1.35vw,1.3rem); max-width:min(31em,37vw); margin:24px 0 28px; }
+  .pitch .actions { max-width:38vw; }
+  .rating { display:inline-block; margin-top:22px; font-weight:560; } .rating span { letter-spacing:.08em; }
+
+  .projects { padding:clamp(72px,9vw,132px) 0 clamp(64px,8vw,112px); overflow:hidden; }
+  .projects h2 { padding-inline:var(--pad); max-width:22em; margin-bottom:clamp(32px,4vw,56px); }
+  .rack { --h:min(70svh,640px); display:flex; gap:10px; height:var(--h); margin-inline:calc(var(--h) * -.1); }
+  .slab { flex:1 1 0; min-width:0; transform:skewX(-18deg); overflow:hidden; background:var(--vein); transition:flex-grow .75s cubic-bezier(.2,.8,.2,1); }
+  .slab[data-on] { flex-grow:8.5; }
+  .slab button { position:relative; display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:pointer; overflow:hidden; }
+  .slab img { position:absolute; top:0; left:50%; height:100%; width:max(calc(100% + var(--h) * .34),calc(var(--h) * 1.5)); max-width:none; object-fit:cover; transform:translateX(-50%) skewX(18deg); transition:filter .4s; }
+  .slab:not([data-on]) img { filter:brightness(.82); } .slab:not([data-on]):hover img { filter:none; }
+  .slab button:focus-visible { outline-offset:-6px; outline-color:#fff; box-shadow:inset 0 0 0 3px var(--ink); }
+  .slab figcaption { display:none; }
+  .caption { padding:22px var(--pad) 0; font-size:clamp(1.1rem,1.6vw,1.4rem); font-weight:600; }
+
+  .build { position:relative; display:grid; grid-template-columns:1fr 1fr; background:var(--ink); isolation:isolate; }
+  .build::before { content:''; position:absolute; inset:-1px 0; z-index:-1; background:var(--board) var(--maple) center/cover; clip-path:polygon(60% 0,100% 0,100% 100%,40% 100%); }
+  .build > div { padding:clamp(64px,8vw,120px) var(--pad); } .stone { color:#fff; } .wood { padding-left:14% !important; }
+  .build h2 { font-size:clamp(2.8rem,7.5vw,7rem); margin-bottom:28px; }
+  .build ul { list-style:none; font-size:clamp(1.15rem,1.9vw,1.6rem); font-weight:560; line-height:1.65; }
+  .build p { margin-top:26px; max-width:26em; }
+
+  .reviews { padding:clamp(72px,9vw,132px) var(--pad); }
+  .reviews > div { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(28px,4vw,64px); margin-top:clamp(32px,4vw,56px); }
+  .reviews blockquote p { font-size:clamp(1.15rem,1.65vw,1.5rem); line-height:1.35; font-weight:560; } .reviews footer { margin-top:14px; color:var(--soft); }
+
+  .start { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px,6vw,96px); background:#fff; padding:clamp(64px,8vw,120px) var(--pad); }
+  .start > div p { margin-top:18px; max-width:26em; color:var(--soft); }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:22px; } .wide,fieldset { grid-column:1/-1; }
+  fieldset { border:0; display:flex; flex-wrap:wrap; gap:10px; } legend,.field { font-weight:640; } legend { margin-bottom:12px; }
+  fieldset label { cursor:pointer; } fieldset input { position:absolute; opacity:0; }
+  fieldset span { display:block; padding:11px 16px; border:2px solid var(--vein); font-weight:560; transition:background-color .15s,border-color .15s; }
+  fieldset span:hover { border-color:var(--ink); } fieldset input:checked + span { background:var(--board); border-color:var(--ink); }
+  fieldset input:focus-visible + span { outline:3px solid var(--ink); outline-offset:3px; }
+  .field input,.field textarea { display:block; width:100%; margin-top:8px; padding:13px 14px; font:inherit; font-weight:400; color:inherit; background:var(--quartz); border:2px solid #7C8283; border-radius:0; }
+  .field textarea { resize:vertical; } ::placeholder { color:#5F6566; opacity:1; }
+
+  .visit { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,96px); padding:clamp(64px,8vw,120px) var(--pad); }
+  address { font-style:normal; font-size:clamp(1.3rem,2.2vw,1.9rem); font-weight:600; line-height:1.3; margin:24px 0 16px; } .visit .btn { margin-top:24px; }
+  .now { font-size:1.25rem; font-weight:640; margin-bottom:14px; }
+  dl > div { display:flex; justify-content:space-between; gap:20px; padding:9px 0; border-bottom:1px solid var(--vein); } [data-today] { font-weight:700; } dd { font-variant-numeric:tabular-nums; }
+  .foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px; padding:28px var(--pad); background:var(--ink); color:#fff; } .foot a { margin-right:16px; } .kindra a { text-decoration:none; margin:0; font-weight:700; } .kindra b { color:#E15B3E; }
+
+  @media (max-width:860px) {
+    .hero { min-height:0; display:block; background:none; }
+    .panel { clip-path:polygon(0 0,100% 0,100% calc(100% - 22vw),0 100%); padding-bottom:calc(22vw + 12px); z-index:1; }
+    .hero-photo { position:relative; width:100%; height:92vw; margin-top:-22vw; object-position:50% 50%; } .hero { display:flex; flex-direction:column; } .hero-photo { order:2; }
+    .cut { display:none; } .hero header { max-width:none; justify-content:space-between; align-items:flex-start; } .hero header img { width:72px; } .hero nav { justify-content:flex-end; gap:2px 18px; }
+    h1 { font-size:clamp(2.2rem,10.4vw,3.6rem); width:auto; } .pitch p,.pitch .actions { max-width:none; }
+    .rack { height:auto; margin:0; padding-inline:var(--pad); overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--pad); gap:14px; }
+    .slab { flex:0 0 84%; transform:none; scroll-snap-align:start; background:none; } .slab button { height:auto; aspect-ratio:4/3; } .slab img { left:0; width:100%; transform:none; filter:none !important; }
+    .slab figcaption { display:block; padding-top:10px; font-weight:600; } .caption { display:none; }
+    .build { grid-template-columns:1fr; } .build::before { clip-path:polygon(0 56%,100% 47%,100% 100%,0 100%); } .wood { padding-left:var(--pad) !important; padding-top:112px !important; }
+    .reviews > div,.start,.visit { grid-template-columns:1fr; }
+  }
+  @media (max-width:480px) { form { grid-template-columns:1fr; } .actions .btn { width:100%; text-align:center; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
